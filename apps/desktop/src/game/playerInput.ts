@@ -168,6 +168,14 @@ export function usePlayerInput(disabled = false): RefObject<PlayerInputState> {
       );
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey
+      )
+        return;
       const code = resolveInputCode(event);
       if (
         !code ||

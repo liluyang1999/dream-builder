@@ -62,6 +62,34 @@ describe('forest audio lifetime', () => {
     await expect(forestAudio.unlock()).resolves.toBe(true);
   });
 
+  test('attempts audio activation for a gamepad button click and retains real-gesture recovery', async () => {
+    TestAudioContext.resumeAction = async () => {
+      throw new Error('trusted gesture required');
+    };
+    const view = render(
+      <>
+        <AudioDirector />
+        <button type="button">进入森林</button>
+      </>,
+    );
+    await act(async () => {
+      view.getByRole('button').click();
+    });
+    expect(TestAudioContext.instances).toHaveLength(1);
+    expect(TestAudioContext.instances[0]?.state).toBe('suspended');
+
+    TestAudioContext.resumeAction = async () => {};
+    await act(async () => {
+      fireEvent.keyDown(window, { key: 'Enter' });
+    });
+    expect(TestAudioContext.instances[0]?.state).toBe('running');
+    view.unmount();
+    await act(async () => {
+      fireEvent.click(window);
+    });
+    expect(TestAudioContext.instances).toHaveLength(1);
+  });
+
   test('ignores a suspended unlock that resolves after disposal and a new context', async () => {
     let resume!: () => void;
     TestAudioContext.resumeAction = () =>

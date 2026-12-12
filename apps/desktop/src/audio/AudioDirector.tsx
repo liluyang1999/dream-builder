@@ -35,14 +35,19 @@ export function AudioDirector() {
         if (!active || !unlocked) return;
         window.removeEventListener('pointerdown', unlock);
         window.removeEventListener('keydown', unlock);
+        window.removeEventListener('click', unlock);
       });
     };
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock);
+    // Gamepad navigation activates focused buttons with click(). A webview may
+    // accept it; if gesture policy rejects it, keep the real-input retry hooks.
+    window.addEventListener('click', unlock);
     return () => {
       active = false;
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
+      window.removeEventListener('click', unlock);
       forestAudio.dispose();
     };
   }, []);

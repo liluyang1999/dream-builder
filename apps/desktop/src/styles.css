@@ -220,6 +220,7 @@ body,
   transition: opacity 220ms ease;
 }
 
+.app-shell:has(.onboarding) .hud,
 .hud-hidden .hud {
   opacity: 0;
   visibility: hidden;
@@ -705,13 +706,24 @@ kbd {
   inset: 0;
   z-index: 6;
   display: grid;
-  place-content: center;
-  padding: 24px;
-  background: rgba(7, 9, 20, 0.5);
+  place-items: end center;
+  padding: clamp(12px, 3vh, 32px);
+  background: linear-gradient(transparent 20%, rgba(7, 9, 20, 0.66));
 }
 
 .onboarding__card {
-  max-width: 460px;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow: auto;
+}
+
+.app-shell:has(.onboarding) .app-warning {
+  top: 12px;
+  bottom: auto;
+}
+
+.app-shell:has(.app-warning) .onboarding__card {
+  max-height: calc(70dvh - 48px);
 }
 
 .onboarding__card h2 {

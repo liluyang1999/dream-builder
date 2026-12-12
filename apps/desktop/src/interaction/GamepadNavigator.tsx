@@ -37,13 +37,22 @@ function handleNavigationEdges(
 ): void {
   if (!current.connected) return;
   const state = useAppStore.getState();
+  const modal = document.querySelector<HTMLElement>('[aria-modal="true"]');
 
-  if (current.menuPressed && !previous.menuPressed && !state.settingsOpen && !state.creditsOpen) {
-    if (state.sessionMode === 'playing') state.pauseGame();
-    else if (state.sessionMode === 'paused') state.resumeGame();
+  if (current.menuPressed && !previous.menuPressed) {
+    if (state.sessionMode === 'playing' && !modal) state.pauseGame();
+    else if (
+      state.sessionMode === 'paused' &&
+      modal?.classList.contains('game-menu__panel') &&
+      modal.getAttribute('role') === 'dialog'
+    ) {
+      state.resumeGame();
+    }
+    // A session transition must not also click a control from the old dialog
+    // before React commits it. Other modals retain ownership of their input.
+    return;
   }
 
-  const modal = document.querySelector<HTMLElement>('[aria-modal="true"]');
   if (!modal) return;
 
   if (current.cancelPressed && !previous.cancelPressed) {

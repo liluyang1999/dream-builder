@@ -1,6 +1,5 @@
 /** The R3F `<Canvas>` host: lights, tree, particles, controls, bloom, capture. */
 import type { MagicField, TreeScene } from '@dream-builder/ipc-contracts';
-import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { type RefObject, useEffect, useRef } from 'react';
@@ -20,6 +19,7 @@ import {
   type PlayerApi,
   PlayerController,
 } from './PlayerController';
+import { ThirdPersonCamera } from './ThirdPersonCamera';
 import { TreeContent } from './TreeContent';
 
 /** Imperative handle the HUD uses for screenshot / export / reset. */
@@ -79,16 +79,17 @@ function SceneController({
 }
 
 interface Props {
+  intro: boolean;
   scene: TreeScene;
   reducedMotion: boolean;
   fieldRef: RefObject<MagicField | null>;
   apiRef: RefObject<SceneApi | null>;
 }
 
-export function SceneCanvas({ scene, reducedMotion, fieldRef, apiRef }: Props) {
+export function SceneCanvas({ scene, reducedMotion, fieldRef, apiRef, intro }: Props) {
   const playerApiRef = useRef<PlayerApi | null>(null);
   const activeCheckpoint = useAppStore((state) => state.progress.activeCheckpoint);
-  const inputLocked = useAppStore(
+  const overlayOpen = useAppStore(
     (state) =>
       state.sessionMode !== 'playing' ||
       state.settingsOpen ||
@@ -98,6 +99,7 @@ export function SceneCanvas({ scene, reducedMotion, fieldRef, apiRef }: Props) {
       state.activeMemoryId !== null ||
       state.progress.nodeState === 'cleansing',
   );
+  const inputLocked = overlayOpen || intro;
   const graphicsQuality = useAppStore((state) => state.graphicsQuality);
   const cameraSensitivity = useAppStore((state) => state.cameraSensitivity);
   const restored = useAppStore((state) => state.progress.nodeState === 'restored');
@@ -137,16 +139,11 @@ export function SceneCanvas({ scene, reducedMotion, fieldRef, apiRef }: Props) {
         inputLocked={inputLocked}
       />
       <GameplayController playerApiRef={playerApiRef} inputLocked={inputLocked} />
-      <OrbitControls
-        makeDefault
+      <ThirdPersonCamera
+        intro={intro}
         enabled={!inputLocked}
-        enablePan={false}
-        enableDamping
-        dampingFactor={0.06}
-        minDistance={2.4}
-        maxDistance={8.2}
-        maxPolarAngle={Math.PI * 0.48}
-        rotateSpeed={cameraSensitivity / 100}
+        reducedMotion={reducedMotion}
+        sensitivity={cameraSensitivity}
         target={CAMERA_TARGET}
       />
       {graphicsQuality === 'low' ? null : (

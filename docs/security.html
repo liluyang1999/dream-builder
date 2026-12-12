@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Capability/ACL、CSP、边界校验、隐私最小化、导出信任边界与依赖供应链。" />
     <title>桌面应用仍然有浏览器、文件与供应链边界 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -72,7 +73,7 @@
       <p>
         <a href="../crates/dream-builder/capabilities/default.json">default.json</a> 只授权 main 窗口需要的
         core 关闭窗口、保存对话框、导出文件定位，以及限定在 <code>$APPLOG</code> 下的日志目录打开能力。
-        存档与日志插件只由 Rust 后端使用，不向 WebView 暴露；未使用的直接文件系统插件已经移除。
+        设置文件适配层与日志插件只由 Rust 后端使用，不向 WebView 暴露；未使用的直接文件系统插件已经移除。
       </p>
     </article>
     <article class="card">

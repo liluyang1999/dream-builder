@@ -1,11 +1,14 @@
 import { GlassCard } from '@dream-builder/liquid-glass';
 import { CHECKPOINT_PLACEMENTS } from '../game/forestLayout';
 import { LIGHT_SEED_IDS, MEMORY_FRAGMENT_IDS } from '../game/gameProgress';
+import { guideDestination } from '../game/trailGuide';
 import { useAppStore } from '../state/store';
 
 export function QuestPanel() {
   const progress = useAppStore((state) => state.progress);
   const prompt = useAppStore((state) => state.interactionPrompt);
+  const hints = useAppStore((state) => state.showHints);
+  const destination = hints ? guideDestination(progress) : undefined;
   const checkpointLabel =
     CHECKPOINT_PLACEMENTS.find(({ id }) => id === progress.activeCheckpoint)?.label ?? '未知';
 
@@ -31,7 +34,7 @@ export function QuestPanel() {
           <span key={id} className={progress.seeds[id] === 'collected' ? 'is-collected' : ''} />
         ))}
       </div>
-      <p>{copy}</p>
+      <p>{destination ? `跟随金色飞蛾，沿小径前往${destination.label}。` : copy}</p>
       <div className="hud__quest-meta">
         <span>安全点：{checkpointLabel}</span>
         <span>

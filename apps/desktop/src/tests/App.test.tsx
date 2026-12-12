@@ -31,7 +31,7 @@ vi.mock('../ipc/treeApi', () => ({
     loadScene: vi.fn(async () => ({ scene: null, source: 'fallback', warning: null })),
     saveSettings: vi.fn(async () => {}),
     listenMagicField: async () => () => {},
-    listenMenu: async () => () => {},
+    listenMenu: vi.fn(async (_id: string, _handler: () => void) => () => {}),
   },
 }));
 vi.mock('../audio/AudioDirector', () => ({ AudioDirector: () => null }));
@@ -86,6 +86,8 @@ describe('App capture failure recovery', () => {
       warning: null,
       showHints: false,
       settingsOpen: false,
+      creditsOpen: false,
+      helpOpen: false,
       hudHidden: false,
     });
   });
@@ -104,6 +106,34 @@ describe('App capture failure recovery', () => {
     fireEvent.click(screen.getByRole('button', { name: label }));
 
     await waitFor(() => expect(useAppStore.getState().warning).toBe(`${message}：磁盘不可用`));
+  });
+
+  test('opens product information from the native About menu on the title screen', async () => {
+    useAppStore.setState({ sessionMode: 'title' });
+    render(<App />);
+    await waitFor(() => expect(treeApi.listenMenu).toHaveBeenCalled());
+    const about = vi.mocked(treeApi.listenMenu).mock.calls.find(([id]) => id === 'about')?.[1];
+    expect(about).toBeTypeOf('function');
+    act(() => about?.());
+    expect(useAppStore.getState().creditsOpen).toBe(true);
+    expect(useAppStore.getState().helpOpen).toBe(false);
+  });
+
+  test.each([
+    ['dialog', 'settings-overlay__panel'],
+    ['alertdialog', 'game-menu__panel game-menu__panel--confirm'],
+  ])('keeps an active %s in control when native About is requested', async (role, className) => {
+    render(
+      <>
+        <App />
+        <div role={role} className={className} aria-modal="true" />
+      </>,
+    );
+    await waitFor(() => expect(treeApi.listenMenu).toHaveBeenCalled());
+    const about = vi.mocked(treeApi.listenMenu).mock.calls.find(([id]) => id === 'about')?.[1];
+    act(() => about?.());
+    expect(useAppStore.getState().creditsOpen).toBe(false);
+    expect(useAppStore.getState().helpOpen).toBe(false);
   });
 
   test('flushes the latest preferences before an in-app quit inside the debounce window', async () => {

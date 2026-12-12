@@ -2,12 +2,17 @@ import type { GraphicsQuality } from '@dream-builder/ipc-contracts';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import {
+  FOREST_CHECKPOINTS,
+  FOREST_HALF_SIZE,
   FOREST_OBSTACLES,
   FOREST_PATHS,
+  FOREST_PINES,
   type ForestObstacle,
   LIGHT_SEED_PLACEMENTS,
   MEMORY_FRAGMENT_PLACEMENT,
   RESTORATION_NODE,
+  createSeededRandom,
+  distanceToTrail,
 } from '../game/forestLayout';
 import { useAppStore } from '../state/store';
 
@@ -30,7 +35,20 @@ export interface ForestDecorations {
 
 export function CartoonForest({ seed, quality }: { seed: number; quality: GraphicsQuality }) {
   const restored = useAppStore((state) => state.progress.nodeState === 'restored');
-  const decorations = useMemo(() => createForestDecorations(seed, quality), [seed, quality]);
+  const decorations = useMemo(() => {
+    const flora = createForestDecorations(seed, quality);
+    const random = createSeededRandom(seed ^ 0x36ad6471);
+    for (const [name, kind] of [
+      ['grass', 'grass'],
+      ['shrubs', 'shrub'],
+      ['flowers', 'flower'],
+      ['stones', 'stone'],
+    ] as const) {
+      const instances = flora[name];
+      instances.push(...createScatteredTransforms(random, instances.length * 5, kind, true));
+    }
+    return flora;
+  }, [seed, quality]);
   const castDecorativeShadows = quality === 'high';
 
   return (
@@ -60,7 +78,7 @@ function ForestGround({ restored }: { restored: boolean }) {
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[24, 24, 1, 1]} />
+        <planeGeometry args={[2 * FOREST_HALF_SIZE + 24, 2 * FOREST_HALF_SIZE + 24]} />
         <meshToonMaterial color={restored ? '#4f875e' : '#294e43'} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} receiveShadow>
@@ -206,7 +224,7 @@ function ObstacleMesh({ obstacle, restored }: { obstacle: ForestObstacle; restor
 }
 
 function BoundaryForest({ restored, castShadow }: { restored: boolean; castShadow: boolean }) {
-  const placements = useMemo(() => createBoundaryTrees(), []);
+  const placements = FOREST_PINES;
   const trunkRef = useRef<THREE.InstancedMesh>(null);
   const lowerCanopyRef = useRef<THREE.InstancedMesh>(null);
   const upperCanopyRef = useRef<THREE.InstancedMesh>(null);
@@ -217,7 +235,7 @@ function BoundaryForest({ restored, castShadow }: { restored: boolean; castShado
     const upper = upperCanopyRef.current;
     if (!trunk || !lower || !upper) return;
     const object = new THREE.Object3D();
-    placements.forEach(({ x, z, scale, rotation }, index) => {
+    placements.forEach(({ center: { x, z }, scale, rotation }, index) => {
       object.position.set(x, scale * 0.55, z);
       object.rotation.set(0, rotation, 0);
       object.scale.set(scale * 0.25, scale * 1.1, scale * 0.25);
@@ -360,12 +378,18 @@ function TransformInstances({
 }
 
 function MushroomGrove({ restored }: { restored: boolean }) {
+  const { x, z } = FOREST_CHECKPOINTS.mushroomSlope;
   const mushrooms = [
     [-6.65, 0.48, 1.35, 0.38, '#e56c76'],
     [-6.25, 0.38, 2.03, 0.3, '#f2ad69'],
     [-5.74, 0.58, 1.56, 0.46, '#c87ee4'],
     [-5.35, 0.31, 2.28, 0.25, '#ef7d8b'],
     [-6.85, 0.27, 2.4, 0.22, '#f5c46d'],
+    [x - 1.7, 1.45, z - 1, 1.16, '#e56c76'],
+    [x - 1.2, 0.72, z + 0.3, 0.57, '#f2ad69'],
+    [x + 1.3, 1.08, z - 1.2, 0.83, '#c87ee4'],
+    [x + 1.8, 0.47, z - 0.48, 0.4, '#ef7d8b'],
+    [x - 0.5, 0.4, z + 1.5, 0.3, '#f5c46d'],
   ] as const;
   return (
     <group name="mushroom-grove">
@@ -396,7 +420,11 @@ function MushroomGrove({ restored }: { restored: boolean }) {
 }
 
 function CreekLandmark({ restored }: { restored: boolean }) {
+  const { x, z } = FOREST_CHECKPOINTS.creek;
   const stones = [
+    [x - 1.4, z - 0.5, 0.75],
+    [x + 0.2, z - 1.5, 0.55],
+    [x + 1.1, z - 1.8, 0.85],
     [1.95, -3.05, 0.42],
     [2.35, -3.82, 0.35],
     [2.72, -4.62, 0.44],
@@ -404,6 +432,12 @@ function CreekLandmark({ restored }: { restored: boolean }) {
   ] as const;
   return (
     <group name="creek-landmark">
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, z]} scale={[1.35, 1, 1]}>
+        <circleGeometry args={[1.8, 24]} />
+        <meshToonMaterial color={restored ? '#49a9bd' : '#28697b'} />
+      </mesh>
+      <ReedPatch position={[x + 1.5, 0, z - 0.5]} restored={restored} />
+      <ReedPatch position={[x - 2.1, 0, z + 0.1]} restored={restored} />
       {stones.map(([x, z, scale], index) => (
         <mesh
           key={`${x}-${z}`}
@@ -542,11 +576,14 @@ function createScatteredTransforms(
   random: () => number,
   count: number,
   kind: 'grass' | 'shrub' | 'stone' | 'flower',
+  outer = false,
 ): InstanceTransform[] {
+  const extent = outer ? FOREST_HALF_SIZE : 10.35;
   const transforms: InstanceTransform[] = [];
   for (let attempt = 0; attempt < count * 24 && transforms.length < count; attempt += 1) {
-    const x = (random() * 2 - 1) * 10.35;
-    const z = (random() * 2 - 1) * 10.35;
+    const x = (random() * 2 - 1) * extent;
+    const z = (random() * 2 - 1) * extent;
+    if (outer && Math.max(Math.abs(x), Math.abs(z)) < 10.35) continue;
     if (!decorationAllowed(x, z, kind)) continue;
     const base = 0.72 + random() * 0.68;
     const y = kind === 'flower' ? 0.2 * base : kind === 'grass' ? 0.24 * base : 0.22 * base;
@@ -571,12 +608,7 @@ function decorationAllowed(
   const clearance = kind === 'grass' || kind === 'flower' ? 0.22 : 0.55;
   if (Math.hypot(x, z) < 1.65 + clearance) return false;
   for (const path of FOREST_PATHS) {
-    if (
-      distanceToSegment(x, z, path.from.x, path.from.z, path.to.x, path.to.z) <
-      path.width / 2 + clearance
-    ) {
-      return false;
-    }
+    if (distanceToTrail(x, z, path) < path.width / 2 + clearance) return false;
   }
   for (const placement of LIGHT_SEED_PLACEMENTS) {
     if (Math.hypot(x - placement.position.x, z - placement.position.z) < 0.85 + clearance)
@@ -590,62 +622,4 @@ function decorationAllowed(
     return false;
   }
   return true;
-}
-
-function distanceToSegment(
-  x: number,
-  z: number,
-  ax: number,
-  az: number,
-  bx: number,
-  bz: number,
-): number {
-  const dx = bx - ax;
-  const dz = bz - az;
-  const lengthSquared = dx * dx + dz * dz;
-  if (lengthSquared === 0) return Math.hypot(x - ax, z - az);
-  const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
-  return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-}
-
-function createBoundaryTrees(): Array<{
-  x: number;
-  z: number;
-  scale: number;
-  rotation: number;
-}> {
-  const trees: Array<{ x: number; z: number; scale: number; rotation: number }> = [];
-  const random = createSeededRandom(0x1a2b3c4d);
-  for (let index = 0; index < 15; index += 1) {
-    const offset = -10.6 + index * (21.2 / 14) + (random() - 0.5) * 0.42;
-    const horizontalEdges: Array<readonly [number, number]> = [[offset, -10.7 - random() * 0.42]];
-    // Leave a southern camera corridor around the trailhead. The collision
-    // boundary remains closed; only decorative trees are omitted.
-    if (Math.abs(offset) > 4.35) {
-      horizontalEdges.push([offset + (random() - 0.5) * 0.25, 10.7 + random() * 0.42]);
-    }
-    for (const [x, z] of horizontalEdges) {
-      trees.push({ x, z, scale: 0.78 + random() * 0.45, rotation: random() * Math.PI });
-    }
-    if (index > 0 && index < 14) {
-      for (const [x, z] of [
-        [-10.7 - random() * 0.42, offset + (random() - 0.5) * 0.25],
-        [10.7 + random() * 0.42, offset],
-      ] as const) {
-        trees.push({ x, z, scale: 0.76 + random() * 0.46, rotation: random() * Math.PI });
-      }
-    }
-  }
-  return trees;
-}
-
-function createSeededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
 }

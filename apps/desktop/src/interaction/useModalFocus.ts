@@ -40,6 +40,7 @@ export function useModalFocus({
     initialFocusRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       const dialog = dialogRef.current;
       if (!dialog) return;
 

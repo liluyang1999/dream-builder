@@ -5,6 +5,17 @@ import { OnboardingHint, resetOnboardingHint } from '../ui/OnboardingHint';
 describe('OnboardingHint', () => {
   beforeEach(() => localStorage.clear());
 
+  test('skips the camera with Escape, except when the input method owns the key', () => {
+    const states: boolean[] = [];
+    render(<OnboardingHint onVisibilityChange={(visible) => states.push(visible)} />);
+    fireEvent.keyDown(window, { key: 'Escape', isComposing: true });
+    expect(screen.getByRole('dialog', { name: '欢迎' })).toBeTruthy();
+    expect(states).toEqual([true]);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(states).toEqual([true, false]);
+  });
+
   test('can be reset between fresh-player observations', () => {
     localStorage.setItem('dream-builder.onboarded.v2', '1');
     resetOnboardingHint();

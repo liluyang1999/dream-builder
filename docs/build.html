@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Vite 开发服务器、ES2022 降级、Rollup 分块预算、build.rs 版本资源与两段式产品版本。" />
     <title>构建工具链、版本与依赖 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -158,14 +159,15 @@
     <li><strong>小的新功能：</strong>只增加第二段，不对玩家暴露额外补丁位。</li>
     <li><strong>非常大的功能模块：</strong>增加第一段并把第二段归零。</li>
     <li><strong>修复与内部重构：</strong>在同一候选内重新构建时用来源提交与哈希区分，不制造第二套产品版本。</li>
-    <li><strong>历史证据：</strong>原始测量 JSON 保持不可改写；当前产品资料只引用两段式版本。</li>
+    <li><strong>历史证据</strong>保留记录器导出的原始 JSON 字节。自动补齐末尾换行会改变哈希，因此只对需要保留原字节的附件逐个排除格式化，继续检查 JSON 语法并比对 SHA-256。</li>
   </ul>
   <h3>依赖版本与产品版本不是一回事</h3>
   <p>
     React、Tauri、pnpm、WebView2 等依赖各自使用自己的版本政策；产品版本 1.0 不要求依赖采用相同数字。
-    依赖升级必须看 API、锁文件、公告、目标平台与实际回归。当前依赖解析还通过 override 固定
-    <code>postcss 8.5.23</code>、<code>nanoid 3.3.18</code>、<code>undici 8.10.2</code> 和 <code>source-map-js 1.2.2</code>，
-    用于消除已知安全公告；这类覆盖要在上游链路自然升级后再审慎移除。
+    依赖升级必须看 API、锁文件、公告、目标平台与实际回归。依赖解析通过 override 约束
+    <code>cross-spawn</code>、<code>postcss</code>、<code>nanoid</code>、<code>undici</code> 和 <code>source-map-js</code>，
+    精确版本以 <a href="../pnpm-workspace.yaml">pnpm-workspace.yaml</a> 与锁文件为准。
+    这类覆盖要在上游链路自然升级后，结合新的联网审计与回归结果再审慎移除。
   </p>
         </section>
 

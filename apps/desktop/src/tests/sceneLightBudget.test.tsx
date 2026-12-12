@@ -219,6 +219,19 @@ function expectedGameplayLights(progress: GameProgress) {
 }
 
 describe('scene point-light budget', () => {
+  test('shows a hint moth only on request and brings wildlife back on restoration', async () => {
+    const scene = await mountScene(2);
+    await act(async () => useAppStore.setState({ showHints: true }));
+    expect(scene.getObjectByName('trail-moth')).toBeDefined();
+    expect(scene.getObjectByName('forest-hare')).toBeUndefined();
+    await act(async () => useAppStore.setState({ showHints: false }));
+    expect(scene.getObjectByName('trail-moth')).toBeUndefined();
+    const progress = journey.slice(0, -1).reduce(reduceGameProgress, createInitialGameProgress());
+    await act(async () => useAppStore.setState({ progress, showHints: true }));
+    expect(scene.getObjectByName('trail-moth')).toBeUndefined();
+    expect(scene.getObjectByName('forest-hare')).toBeDefined();
+  });
+
   test.each([
     [2, 13],
     [6, 17],

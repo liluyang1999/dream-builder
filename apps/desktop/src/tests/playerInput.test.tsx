@@ -5,6 +5,29 @@ import { usePlayerInput } from '../game/playerInput';
 afterEach(() => vi.useRealTimers());
 
 describe('usePlayerInput', () => {
+  test.each([{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { isComposing: true }])(
+    'leaves shortcut and composition events to their owner (%o)',
+    (modifiers) => {
+      const { result } = renderHook(() => usePlayerInput());
+      expect(fireEvent.keyDown(window, { code: 'KeyW', ...modifiers })).toBe(true);
+      expect(fireEvent.keyDown(window, { code: 'KeyE', ...modifiers })).toBe(true);
+      expect(result.current.current).toMatchObject({ forward: 0, interactionRevision: 0 });
+    },
+  );
+
+  test('does not replay a handled command, but always releases a key held before a shortcut', () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => usePlayerInput());
+    const event = new KeyboardEvent('keydown', { code: 'KeyE', cancelable: true });
+    event.preventDefault();
+    fireEvent(window, event);
+    fireEvent.keyDown(window, { code: 'KeyW', shiftKey: true });
+    expect(result.current.current.forward).toBe(1);
+    fireEvent.keyUp(window, { code: 'KeyW', ctrlKey: true });
+    act(() => vi.advanceTimersByTime(250));
+    expect(result.current.current).toMatchObject({ forward: 0, interactionRevision: 0 });
+  });
+
   test('tracks movement keys without triggering React renders', () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => usePlayerInput());

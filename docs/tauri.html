@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Builder 启动顺序、托管状态、插件与路径基准，以及为什么不固定 WebView2 运行时版本。" />
     <title>Tauri 外壳与 Windows WebView2 策略 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -92,6 +93,8 @@
     <a href="../crates/dream-builder/tauri.conf.json">tauri.conf.json</a> 定义主窗口尺寸、最小尺寸、背景色、居中和 Win11 Mica；
     不支持 Mica 的系统会优雅忽略。原生菜单和托盘使用稳定 id，前端统一处理动作。二次启动不会创建第二个世界实例，
     而是显示、取消最小化并聚焦现有窗口，避免并发写存档。
+    原生“关于”打开独立的制作信息页，标题界面也可使用；已有其他弹窗时保持当前弹窗的输入所有权。
+    操作帮助属于游戏 HUD，不能在未挂载 HUD 的标题页仅切换它的显示状态，否则主菜单消失后会没有可操作面板。
   </p>
   <h3>关闭窗口也是一个需要完成的动作</h3>
   <p>

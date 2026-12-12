@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="R3F 如何用 JSX 声明场景图，实例化、材质、Bloom、Fresnel 着色与液态玻璃 UI 的取舍。" />
     <title>Three.js、react-three-fiber 与程序化音频 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -74,9 +75,15 @@
     <article class="card"><h3>智慧树</h3><p><a href="../apps/desktop/src/scene/TreeContent.tsx">TreeContent</a> 把 Rust 返回的枝干、叶簇、符文、水晶与地面光环组合为场景。</p></article>
     <article class="card"><h3>程序化森林</h3><p><a href="../apps/desktop/src/scene/CartoonForest.tsx">CartoonForest</a> 按 seed 和质量档生成可重建装饰，但关键路径与碰撞保持稳定。</p></article>
     <article class="card"><h3>粒子</h3><p><a href="../apps/desktop/src/scene/MagicParticles.tsx">MagicParticles</a> 用 BufferGeometry 和 <code>useFrame</code> 更新位置，从 ref 读取后端场。</p></article>
-    <article class="card"><h3>后处理</h3><p>Bloom 只服务发光物体；画质档与减少动态控制成本和强度，不能让装饰破坏目标可读性。</p></article>
+    <article class="card"><h3>后处理</h3><p>Bloom 强度与开销由画质档控制，低画质关闭后处理；减少动态则约束动画和相机阻尼。两种设置分别服务性能与动态敏感需求。</p></article>
   </div>
   <h3>关键图形概念</h3>
+  <p>
+    外圈松林用同一组位置绘制实例并计算碰撞，画质只影响地表装饰密度与阴影等画面开销。
+    天空着色器忽略相机平移，阴影范围随视点分段移动，避免把同一张阴影贴图拉伸到整片森林。
+    <a href="../apps/desktop/src/scene/ForestWildlife.tsx">飞蛾与野兔</a>通过几何体和材质呈现，无需额外点光源。
+    开场镜头只改变渲染视角，跳过或开启减少动态后直接回到跟随视角。
+  </p>
   <details open>
     <summary>实例化与 draw call</summary>
     <p>
@@ -105,7 +112,13 @@
     <summary>第三人称相机</summary>
     <p>
       PlayerController 维护玩家后上方偏移，把相机和 target 随玩家位移一起平移；移动方向只取相机
-      水平前向，俯视不会让角色钻入地面。减少动态模式降低相机滞后和强反馈，保证舒适性。
+      水平前向，俯视不会让角色钻入地面。减少动态模式关闭 OrbitControls 的阻尼，并停用角色摆动，减少松手后的持续运动。
+    </p>
+    <p>
+      <a href="../apps/desktop/src/scene/ThirdPersonCamera.tsx">ThirdPersonCamera</a> 把玩家选择的轨道视角与实际渲染相机分开。
+      <a href="../apps/desktop/src/game/cameraCollision.ts">cameraCollision</a> 用关键障碍的有限高度圆柱或矩形体做保守体积检测，
+      遇到树干或墙时立即缩短观察距离；离开遮挡后再恢复，避免永久改写玩家的缩放选择。减少动态模式立即恢复，
+      装饰草叶不参与这项检测。输入、玩家跟随、避让在渲染前按顺序更新，不需要遍历全部场景网格。
     </p>
     <p>
       恢复玩家位置和恢复镜头关注点是两件事。OrbitControls 可能晚于第一帧就绪；若它仍盯着初始出生点，
@@ -182,6 +195,10 @@
     <a href="../apps/desktop/src/audio/progressAudio.ts">progressAudio.ts</a> 将进度差异映射为短声效。
     AudioDirector 在首次用户手势后安全恢复 AudioContext，分别应用主音量、环境音和效果音；静音通过增益控制，卸载时释放音频图；被中断的解锁不会继续操作已释放的 AudioContext，
     下次挂载还能重新创建。这样既避免后台声音和资源泄漏，也保留浏览器拒绝自动播放后的重试机会。
+  </p>
+  <p>
+    指针、键盘以及手柄触发的按钮点击都会尝试启用声音；合成点击不等于浏览器认可的可信手势。
+    若宿主拒绝播放，仍保留后续真实输入的重试入口，不能把一次调用成功当作实体手柄听测通过。
   </p>
         </section>
 

@@ -69,7 +69,7 @@ export function createPlayerMotionState(position: Vec2, radius = 0.34): PlayerMo
   };
 }
 
-/** Convert forward/right intent to a unit-length direction on the XZ plane. */
+/** Rotate input onto the XZ plane, capping diagonals while retaining analog strength. */
 export function movementVectorFromIntent(intent: PlayerInputIntent, cameraForward: Vec2): Vec2 {
   const forward = normalize(cameraForward, { x: 0, z: -1 });
   const right = { x: -forward.z, z: forward.x };
@@ -77,7 +77,8 @@ export function movementVectorFromIntent(intent: PlayerInputIntent, cameraForwar
     x: forward.x * intent.forward + right.x * intent.right,
     z: forward.z * intent.forward + right.z * intent.right,
   };
-  return normalize(world, { x: 0, z: 0 });
+  const magnitude = Math.hypot(world.x, world.z);
+  return magnitude > 1 ? { x: world.x / magnitude, z: world.z / magnitude } : world;
 }
 
 export function stepPlayerMotion(

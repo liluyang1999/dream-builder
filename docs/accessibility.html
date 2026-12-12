@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="无障碍设置契约、系统偏好与游戏开关的关系，以及键盘、指针、手柄三种事件模型。" />
     <title>无障碍与输入设备 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -75,7 +76,7 @@
         <tr><th><code>reducedMotion</code></th><td>布尔</td><td>降低相机滞后、粒子幅度与强闪反馈，但保留状态可读性</td></tr>
         <tr><th><code>highContrast</code></th><td>布尔</td><td>根节点加 <code>app-root--high-contrast</code>，提高玻璃面板与次要文本对比</td></tr>
         <tr><th><code>textScale</code></th><td><code>normal</code> / <code>large</code></td><td>根节点加 <code>app-root--large-text</code>，放大 HUD 与覆盖层字号</td></tr>
-        <tr><th><code>showHints</code></th><td>布尔</td><td>控制新手提示是否出现，让熟练玩家清空界面</td></tr>
+        <tr><th><code>showHints</code></th><td>布尔</td><td>控制首次引导、指路飞蛾与路线提示。关闭后仍显示任务进度和附近可用操作</td></tr>
         <tr><th><code>cameraSensitivity</code></th><td>整数 50–150</td><td>缩放相机响应，照顾晕动敏感与精细操作</td></tr>
         <tr><th><code>masterVolume</code> 等</th><td>整数 0–100</td><td>主/环境/效果三条独立音量，可完全静音仍可通关</td></tr>
       </tbody>
@@ -85,7 +86,7 @@
     这些字段和 <code>seed</code>、<code>theme</code> 在
     <a href="../packages/ipc-contracts/src/index.ts">同一个 <code>settingsSchema</code></a> 中定义并带默认值，
     因此“无障碍设置”与其他设置走完全相同的校验、IPC 与持久化路径：Rust 侧先验证范围，
-    再写入 Tauri Store；前端 <a href="../apps/desktop/src/App.tsx">App.tsx</a> 只把已提交的切片映射为根节点类名。
+    再由原生文件适配层原子替换设置文件，成功后提交 AppState；前端 <a href="../apps/desktop/src/App.tsx">App.tsx</a> 把设置切片映射为根节点类名。
     旧存档缺字段时由 schema 默认值补齐，不会让界面进入半初始化状态。
   </p>
   <div class="callout callout--gold">
@@ -136,6 +137,7 @@
     差异被限制在适配层：三类设备最终都产生同一套意图（移动向量、互动、冲刺、暂停、方向），
     由 <a href="../apps/desktop/src/game/playerInput.ts">playerInput.ts</a> 归一化后交给纯逻辑。
     边沿检测尤其重要——长按手柄按键在每一帧都是“按下”，若不比较上一帧状态，一次按压会被当成上百次暂停切换。
+    摇杆幅度也必须保留：只把超过单位长度的合成向量缩短，半幅输入仍按半速移动，不能把所有非零输入都放大成满速。
   </p>
   <h3>模态焦点：Tab 不能逃出对话框</h3>
   <ul>
@@ -144,6 +146,9 @@
     <li><kbd>Esc</kbd> 与 <kbd>?</kbd> 优先交给当前对话框，而不是全局游戏快捷键。</li>
     <li>全局快捷键遇到 <code>[aria-modal="true"]</code>、输入框或可编辑元素时主动让路，避免“打字触发截图”。</li>
     <li>手柄在净化谜题里被映射为方向键，在其他对话框里被映射为焦点漫游，两种含义不会互相污染。</li>
+    <li>暂停时从操作帮助进入性能记录，同一时刻只有一个对话框接收输入。关闭后焦点回到“继续旅程”。</li>
+    <li>输入法组字期间，移动、互动、全局快捷键和对话框退出键都让出按键。松键仍会清理之前的移动意图。</li>
+    <li>Menu 只在自由游玩时打开暂停菜单，或在普通暂停菜单中继续；其他弹窗和新游戏确认保持输入所有权。一次 Menu 边沿处理后立即返回，避免同帧 A 键点击已经准备关闭的控件。</li>
   </ul>
   <div class="callout callout--warning">
     <strong>自动化能证明什么：</strong>组件测试用角色、可访问名称和焦点顺序断言标题、设置、帮助与覆盖层，

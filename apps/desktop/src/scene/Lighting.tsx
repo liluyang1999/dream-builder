@@ -1,12 +1,27 @@
 /** Scene lighting — ported from the original imperative renderer. */
 import type { TreePalette } from '@dream-builder/ipc-contracts';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
+import type { DirectionalLight } from 'three';
 
 export function Lighting({ palette }: { palette: TreePalette }) {
+  const sun = useRef<DirectionalLight>(null);
+  useFrame(({ camera }) => {
+    const light = sun.current;
+    if (!light) return;
+    // Keep shadow texel density stable as the player crosses the outer trails.
+    const x = Math.round(camera.position.x / 4) * 4;
+    const z = Math.round(camera.position.z / 4) * 4;
+    light.position.set(x - 5.1, 10.8, z + 5.4);
+    light.target.position.set(x, 0, z);
+    light.target.updateMatrixWorld();
+  });
   return (
     <>
       <ambientLight color={0xc9f5df} intensity={0.52} />
       <hemisphereLight args={[0xb8f7dc, 0x30452f, 1.55]} />
       <directionalLight
+        ref={sun}
         castShadow
         color={0xf7dfaa}
         intensity={2.65}

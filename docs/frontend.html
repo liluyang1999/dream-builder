@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="严格类型如何把框架留在边缘，以及输入、运动、进度与设置为何要分成不同寿命的状态。" />
     <title>TypeScript、React 19、状态与存档 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -211,6 +212,12 @@
   </p>
   <h3>运动与碰撞</h3>
   <p>
+    安全点在存档中以标识保存。读取旧档时，角色和镜头会一起落在当前布局的对应地标。
+    <a href="../apps/desktop/src/game/trailGuide.ts">路线指引</a>按尚未收集的光种和节点状态选取目标，
+    复用小径端点形成的图计算每个交点到目标的最短路程。它只给出方向，玩家仍可绕路或改变收集顺序。
+    路径测试还需逐步模拟转弯，单独检查每条线段会漏掉抄近路碰到岩石的情况。
+  </p>
+  <p>
     <a href="../apps/desktop/src/game/playerInput.ts">playerInput.ts</a> 把 WASD、方向键和手柄轴统一成
     归一化意图；<a href="../apps/desktop/src/game/playerMotion.ts">playerMotion.ts</a> 将它转换到相机水平坐标系，
     按加速/减速和最大步长推进。世界边界、圆形障碍与矩形障碍来自
@@ -228,6 +235,8 @@
     手柄每帧采样得到的是“按钮还按着”，一次交互则需要“松开后重新按下”。
     <a href="../apps/desktop/src/scene/PlayerController.tsx">PlayerController</a> 在弹层关闭或游玩恢复后，
     会等 A 键松开才允许下一次世界交互，避免用 A 关闭记忆页时又立刻重新打开它。
+    回到安全点只改变位置，不能重置累计的交互编号；否则键鼠与手柄的混合计数会先退回再增长，
+    接近控制器便可能把已处理过的按键误当成新交互。
   </p>
   <div class="grid">
     <article class="card">

@@ -26,6 +26,7 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers): void {
     function onKeyDown(event: KeyboardEvent): void {
       if (
         event.defaultPrevented ||
+        event.isComposing ||
         event.repeat ||
         event.altKey ||
         event.ctrlKey ||

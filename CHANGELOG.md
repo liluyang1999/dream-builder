@@ -9,6 +9,25 @@ must not appear in player-facing UI, Windows Installed Apps, release files, or d
 
 ### Changed
 
+- Expand the forest to an 80 m square with connected trails, outer groves and a
+  creek crossing. Existing saves keep checkpoint IDs and resume at the updated
+  landmarks. Add a skippable canopy shot, optional guiding moth and returning
+  hares. Respect reduced motion and the existing point-light budget.
+- Keep performance recording inside the help dialog flow. Ignore input method
+  composition, reserved shortcuts and previously handled gameplay keys.
+- Refresh the locked cross-spawn, cookie, rustix, serde_json and url dependency
+  chains in response to upstream advisories.
+
+- Third-person camera clearance now shortens the rendered view before key forest
+  obstacles while preserving orbit zoom, and restores distance after obstruction.
+  Reduced motion also disables orbit damping and recovery animation.
+- Preserve analog movement strength and consumed interaction revisions across
+  checkpoint resets. Gamepad Menu transitions cannot click stale modal actions.
+- Native About opens product information from the title without replacing active
+  settings, story, puzzle, or new-game confirmation dialogs. Gamepad button clicks
+  attempt audio activation while retaining real-gesture retries when blocked.
+- Correct teaching and product contracts for native settings persistence, input,
+  camera behavior, dependency-version ownership, and historical evidence limits.
 - Reattach the camera target to the current player when orbit controls become
   available, preserving saved checkpoint and movement state across startup.
 - Keep gameplay point lights mounted with zero intensity while inactive, so seed,

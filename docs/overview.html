@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="这个项目到底是什么、由哪两个运行环境组成、一条真实请求怎样穿过整个系统。" />
     <title>项目现状、总体架构与运行全链路 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -122,7 +123,7 @@
       <p>
         <code>pnpm tauri dev/build</code> 创建原生窗口。Windows 内部由 Wry 驱动 WebView2；
         <a href="../apps/desktop/src/ipc/treeApi.ts">treeApi.ts</a> 调用 Rust 命令并订阅事件。
-        场景数据由 Rust 生成，原生设置通过 Tauri Store 保存。
+        场景数据由 Rust 生成，原生设置由 persistence.rs 与 atomic_file.rs 写入设置文件，AppState 管理唯一内存快照。
       </p>
     </article>
     <article class="card">

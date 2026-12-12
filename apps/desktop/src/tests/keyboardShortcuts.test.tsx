@@ -15,6 +15,15 @@ function handlers(): ShortcutHandlers {
 }
 
 describe('useKeyboardShortcuts', () => {
+  test('leaves composition keystrokes to the input method', () => {
+    const callbacks = handlers();
+    renderHook(() => useKeyboardShortcuts(callbacks));
+    for (const key of ['r', 'h', 'f', 'p', 'g', '?', 'Escape']) {
+      fireEvent.keyDown(window, { key, isComposing: true });
+    }
+    for (const callback of Object.values(callbacks)) expect(callback).not.toHaveBeenCalled();
+  });
+
   test('reserves WASD for player movement and uses P for screenshots', () => {
     const callbacks = handlers();
     renderHook(() => useKeyboardShortcuts(callbacks));

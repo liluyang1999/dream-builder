@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-12T14:20:33.967Z",
+  "endedAt": "2026-12-12T14:30:33.971Z",
+  "durationMs": 600004.3,
+  "targetDurationMs": 600000,
+  "completedTargetDuration": true,
+  "context": {
+    "runtime": "tauri",
+    "seed": 424242,
+    "reducedMotion": false,
+    "source": "rust",
+    "viewport": {
+      "width": 1220,
+      "height": 744,
+      "devicePixelRatio": 2.625
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Ti with Max-Q Design (0x00001F95) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webgl2": true,
+    "timeToFirstFrameMs": 4040.1
+  },
+  "session": {
+    "frameCount": 35736,
+    "averageFps": 59.56,
+    "onePercentLowFps": 46.51,
+    "meanFrameTimeMs": 16.79,
+    "minFrameTimeMs": 4.1,
+    "p50FrameTimeMs": 17,
+    "p95FrameTimeMs": 17.5,
+    "p99FrameTimeMs": 21.5,
+    "maxFrameTimeMs": 168.3,
+    "framesOver16_67Ms": 19877,
+    "framesOver33_33Ms": 112,
+    "framesOver50Ms": 47
+  },
+  "renderPeaks": {
+    "drawCalls": 258,
+    "triangles": 69220,
+    "geometries": 235,
+    "textures": 14,
+    "jsHeapBytes": 53049725
+  },
+  "phases": [
+    {
+      "name": "scene-load",
+      "durationMs": 1036.6,
+      "startedOffsetMs": 601.1,
+      "endedOffsetMs": 1637.7,
+      "frameCount": 63,
+      "averageFps": 60.78,
+      "onePercentLowFps": 31.95,
+      "meanFrameTimeMs": 16.67,
+      "minFrameTimeMs": 7.8,
+      "p50FrameTimeMs": 17,
+      "p95FrameTimeMs": 17,
+      "p99FrameTimeMs": 31.3,
+      "maxFrameTimeMs": 31.3,
+      "framesOver16_67Ms": 30,
+      "framesOver33_33Ms": 0,
+      "framesOver50Ms": 0
+    },
+    {
+      "name": "cleansing",
+      "durationMs": 3566.2,
+      "startedOffsetMs": 65056.3,
+      "endedOffsetMs": 68622.5,
+      "frameCount": 201,
+      "averageFps": 56.36,
+      "onePercentLowFps": 21.98,
+      "meanFrameTimeMs": 17.33,
+      "minFrameTimeMs": 10,
+      "p50FrameTimeMs": 17,
+      "p95FrameTimeMs": 21.5,
+      "p99FrameTimeMs": 45.5,
+      "maxFrameTimeMs": 50.4,
+      "framesOver16_67Ms": 104,
+      "framesOver33_33Ms": 5,
+      "framesOver50Ms": 1
+    }
+  ],
+  "markers": [
+    {
+      "name": "capture-started",
+      "offsetMs": 0
+    },
+    {
+      "name": "scene-seed:424242",
+      "offsetMs": 54.6
+    },
+    {
+      "name": "source:rust",
+      "offsetMs": 54.7
+    },
+    {
+      "name": "checkpoint:spawn",
+      "offsetMs": 54.7
+    },
+    {
+      "name": "light-seeds:0",
+      "offsetMs": 54.7
+    },
+    {
+      "name": "memory-fragments:0",
+      "offsetMs": 54.7
+    },
+    {
+      "name": "restoration:dormant",
+      "offsetMs": 54.7
+    },
+    {
+      "name": "tree-stage:0",
+      "offsetMs": 54.7
+    },
+    {
+      "name": "scene-load-started",
+      "offsetMs": 601.1
+    },
+    {
+      "name": "scene-seed:424243",
+      "offsetMs": 618.9
+    },
+    {
+      "name": "scene-data-ready",
+      "offsetMs": 630.7
+    },
+    {
+      "name": "scene-load-settled",
+      "offsetMs": 1637.7
+    },
+    {
+      "name": "light-seeds:1",
+      "offsetMs": 19609
+    },
+    {
+      "name": "checkpoint:treeClearing",
+      "offsetMs": 20771.6
+    },
+    {
+      "name": "checkpoint:mushroomSlope",
+      "offsetMs": 29666.2
+    },
+    {
+      "name": "light-seeds:2",
+      "offsetMs": 30335.2
+    },
+    {
+      "name": "checkpoint:creek",
+      "offsetMs": 50685.4
+    },
+    {
+      "name": "light-seeds:3",
+      "offsetMs": 51352.9
+    },
+    {
+      "name": "restoration:ready",
+      "offsetMs": 51353
+    },
+    {
+      "name": "memory-fragments:1",
+      "offsetMs": 56536.4
+    },
+    {
+      "name": "checkpoint:ruinGate",
+      "offsetMs": 64356.1
+    },
+    {
+      "name": "restoration:cleansing",
+      "offsetMs": 65056.3
+    },
+    {
+      "name": "restoration:restored",
+      "offsetMs": 68622.6
+    },
+    {
+      "name": "tree-stage:1",
+      "offsetMs": 68622.6
+    },
+    {
+      "name": "checkpoint:mushroomSlope",
+      "offsetMs": 98168.3
+    },
+    {
+      "name": "checkpoint:treeClearing",
+      "offsetMs": 106974.6
+    },
+    {
+      "name": "checkpoint:creek",
+      "offsetMs": 116936.2
+    },
+    {
+      "name": "checkpoint:ruinGate",
+      "offsetMs": 127213.9
+    },
+    {
+      "name": "checkpoint:mushroomSlope",
+      "offsetMs": 156236.4
+    },
+    {
+      "name": "checkpoint:treeClearing",
+      "offsetMs": 164841.3
+    },
+    {
+      "name": "checkpoint:creek",
+      "offsetMs": 174775
+    },
+    {
+      "name": "checkpoint:ruinGate",
+      "offsetMs": 185090.4
+    },
+    {
+      "name": "checkpoint:mushroomSlope",
+      "offsetMs": 213351.6
+    },
+    {
+      "name": "checkpoint:treeClearing",
+      "offsetMs": 221952.2
+    },
+    {
+      "name": "checkpoint:creek",
+      "offsetMs": 231851.9
+    },
+    {
+      "name": "checkpoint:ruinGate",
+      "offsetMs": 242256.1
+    },
+    {
+      "name": "capture-stopped",
+      "offsetMs": 600004.3
+    }
+  ],
+  "droppedMarkers": 0,
+  "droppedPhases": 0,
+  "limitations": [
+    "GPU frame time is not available from this WebGL probe.",
+    "Frame times are CPU-observed animation intervals and can include browser scheduling delays.",
+    "Only bounded aggregate histograms, capped phases, and capped event markers are retained; raw frames are not stored."
+  ]
+}

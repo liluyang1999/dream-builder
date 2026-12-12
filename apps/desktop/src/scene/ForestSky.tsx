@@ -6,7 +6,8 @@ const VERTEX_SHADER = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    // Anchor the gradient to the eye, even when looking across the whole grove.
+    gl_Position = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.0);
   }
 `;
 
@@ -36,7 +37,7 @@ export function ForestSky() {
   );
 
   return (
-    <mesh scale={70} renderOrder={-100}>
+    <mesh scale={70} renderOrder={-100} frustumCulled={false}>
       <sphereGeometry args={[1, 32, 18]} />
       <shaderMaterial
         uniforms={uniforms}

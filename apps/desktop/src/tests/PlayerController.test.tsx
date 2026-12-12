@@ -17,7 +17,7 @@ const frame = vi.hoisted(() => ({
 }));
 const camera = new THREE.PerspectiveCamera();
 const clock = new THREE.Clock();
-let controls: { target: THREE.Vector3; update(): void } | null = null;
+let controls: { object?: THREE.Camera; target: THREE.Vector3; update(): void } | null = null;
 
 vi.mock('@react-three/fiber', () => ({
   useThree: (
@@ -90,6 +90,34 @@ function expectCameraAtCheckpoint(position: Vec2) {
 }
 
 describe('PlayerController camera controls lifecycle', () => {
+  test('moves and resets the orbit camera independently from the clipped render position', () => {
+    const orbitCamera = new THREE.PerspectiveCamera();
+    const target = new THREE.Vector3();
+    controls = { object: orbitCamera, target, update: () => orbitCamera.lookAt(target) };
+    const player = mountPlayer(false, FOREST_CHECKPOINTS.spawn);
+    expect(orbitCamera.position.x).toBe(PLAYER_CAMERA_OFFSET[0]);
+    const cameraOffset = orbitCamera.position.clone().sub(target);
+    // Clipping is owned by the render adapter; movement must retain orbit input.
+    camera.position.set(0, 1.2, 6.5);
+    fireEvent.keyDown(window, { code: 'KeyW' });
+    for (let index = 0; index < 30; index += 1) tick();
+    fireEvent.blur(window);
+    expect(player.apiRef.current?.getSnapshot().position.z).toBeLessThan(
+      FOREST_CHECKPOINTS.spawn.z,
+    );
+    expect(orbitCamera.position.clone().sub(target).distanceTo(cameraOffset)).toBeCloseTo(0);
+    expect(camera.position.toArray()).toEqual([0, 1.2, 6.5]);
+
+    player.apiRef.current?.reset(FOREST_CHECKPOINTS.ruinGate);
+    tick();
+    expect(orbitCamera.position.x).toBe(FOREST_CHECKPOINTS.ruinGate.x + PLAYER_CAMERA_OFFSET[0]);
+    expect(target.toArray()).toEqual([
+      FOREST_CHECKPOINTS.ruinGate.x,
+      PLAYER_CAMERA_TARGET_HEIGHT,
+      FOREST_CHECKPOINTS.ruinGate.z,
+    ]);
+  });
+
   test('targets the restored checkpoint when controls arrive after the first reset frame', () => {
     const checkpoint = FOREST_CHECKPOINTS.ruinGate;
     const player = mountPlayer(true, checkpoint);
@@ -183,6 +211,27 @@ describe('PlayerController gamepad interaction boundaries', () => {
     interactPressed = true;
     tick();
     expect(player.revision()).toBe(2);
+  });
+
+  test('preserves consumed keyboard and gamepad interactions across a checkpoint reset', () => {
+    const player = mountPlayer();
+    tick();
+    fireEvent.keyDown(window, { code: 'KeyE' });
+    interactPressed = true;
+    tick();
+    interactPressed = false;
+    tick();
+    expect(player.revision()).toBe(2);
+
+    player.apiRef.current?.reset();
+    tick();
+    expect(player.revision()).toBe(2);
+    tick();
+    expect(player.revision()).toBe(2);
+
+    interactPressed = true;
+    tick();
+    expect(player.revision()).toBe(3);
   });
 
   test.each(['before', 'after'] as const)(

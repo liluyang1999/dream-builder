@@ -12,6 +12,7 @@ export interface PlayerApi {
 }
 
 interface OrbitLike {
+  object?: THREE.Camera;
   target: THREE.Vector3;
   update(): void;
 }
@@ -74,9 +75,13 @@ export function PlayerController({
     // Controls can mount after the initial reset or be replaced during play.
     // Retarget the current motion state without requesting another respawn.
     const { position } = motionRef.current;
+    if (controls.object && controls.object !== camera) {
+      controls.object.position.copy(camera.position);
+      controls.object.quaternion.copy(camera.quaternion);
+    }
     controls.target.set(position.x, PLAYER_CAMERA_TARGET_HEIGHT, position.z);
     controls.update();
-  }, [controls]);
+  }, [controls, camera]);
 
   useEffect(() => {
     if (!inputLocked) return;
@@ -90,6 +95,7 @@ export function PlayerController({
   useFrame((state, delta) => {
     const group = groupRef.current;
     if (!group) return;
+    const movementCamera = controls?.object ?? camera;
 
     const gamepad = sampleStandardGamepad(findPrimaryGamepad());
     const locked = inputLocked || document.querySelector('[aria-modal="true"]') !== null;
@@ -104,11 +110,12 @@ export function PlayerController({
       motionRef.current = createPlayerMotionState(checkpoint);
       snapshotRef.current = {
         position: { ...checkpoint },
-        interactionRevision: inputRef.current.interactionRevision,
+        interactionRevision:
+          inputRef.current.interactionRevision + gamepadInteractionRevisionRef.current,
       };
       group.position.set(checkpoint.x, 0, checkpoint.z);
       group.rotation.y = motionRef.current.facing;
-      camera.position.set(
+      movementCamera.position.set(
         checkpoint.x + cameraOffset.x,
         cameraOffset.y,
         checkpoint.z + cameraOffset.z,
@@ -123,7 +130,7 @@ export function PlayerController({
 
     if (locked) return;
 
-    camera.getWorldDirection(cameraDirection);
+    movementCamera.getWorldDirection(cameraDirection);
     // A can close a modal before this frame runs. Require its release in the
     // resumed world before treating another press as a world interaction.
     if (!gamepad.interactPressed) gamepadAwaitingReleaseRef.current = false;
@@ -162,8 +169,8 @@ export function PlayerController({
       : dampAngle(group.rotation.y, next.facing, 14, delta);
 
     if (dx !== 0 || dz !== 0) {
-      camera.position.x += dx;
-      camera.position.z += dz;
+      movementCamera.position.x += dx;
+      movementCamera.position.z += dz;
       if (controls) {
         controls.target.x += dx;
         controls.target.z += dz;
@@ -179,7 +186,7 @@ export function PlayerController({
         !reducedMotion && speed > 0.15 ? Math.sin(state.clock.elapsedTime * 10.5) * 0.035 : 0;
       avatar.position.y = damp(avatar.position.y, bobTarget, 14, delta);
     }
-  });
+  }, -0.5);
 
   return (
     <group ref={groupRef} name="forest-keeper">

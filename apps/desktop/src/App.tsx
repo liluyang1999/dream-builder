@@ -70,6 +70,13 @@ export function App() {
   const dispatchGameProgress = useAppStore((state) => state.dispatchGameProgress);
   const [settingsReady, setSettingsReady] = useState(false);
   const [onboardingRevision, setOnboardingRevision] = useState(0);
+  const [intro, setIntro] = useState(false);
+  const atTrailhead = useAppStore(
+    (state) =>
+      state.progress.activeCheckpoint === 'spawn' &&
+      state.progress.collectedCount === 0 &&
+      state.progress.memoriesRead.length === 0,
+  );
 
   const fieldRef = useRef<MagicField | null>(null);
   const sceneApiRef = useRef<SceneApi | null>(null);
@@ -159,7 +166,15 @@ export function App() {
     resetView: handleResetCamera,
     toggleHud,
     screenshot: () => void handleScreenshot(),
-    about: toggleHelp,
+    about: () => {
+      const modal = document.querySelector('[aria-modal="true"]');
+      if (
+        modal &&
+        (!modal.classList.contains('game-menu__panel') || modal.getAttribute('role') !== 'dialog')
+      )
+        return;
+      useAppStore.getState().setCreditsOpen(true);
+    },
   };
 
   // --- effects ------------------------------------------------------------
@@ -355,6 +370,7 @@ export function App() {
             <Suspense fallback={<SceneLoading />}>
               <SceneCanvas
                 scene={scene}
+                intro={intro}
                 reducedMotion={reducedMotion}
                 fieldRef={fieldRef}
                 apiRef={sceneApiRef}
@@ -376,8 +392,8 @@ export function App() {
         ) : null}
         <MemoryOverlay />
         <PurificationOverlay />
-        {showHints && sessionMode === 'playing' ? (
-          <OnboardingHint key={onboardingRevision} />
+        {scene && showHints && atTrailhead && sessionMode === 'playing' ? (
+          <OnboardingHint key={onboardingRevision} onVisibilityChange={setIntro} />
         ) : null}
         <GameMenu
           onNewGame={handleNewGame}

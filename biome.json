@@ -7,7 +7,12 @@
   "organizeImports": { "enabled": true },
   "formatter": {
     "enabled": true,
-    "ignore": ["loop/evidence/2026-11-09-cold-render-before.json"],
+    "ignore": [
+      "loop/evidence/2026-11-09-cold-render-before.json",
+      "loop/evidence/2026-12-12-native-before-clearance.json",
+      "loop/evidence/2026-12-12-native-final.json",
+      "loop/evidence/2026-12-12-native-repeat.json"
+    ],
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100

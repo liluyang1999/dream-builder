@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="常用入口加上覆盖每一个源码模块的完整清单，由门禁保证不遗漏。" />
     <title>完整源码模块索引 · 《智慧树之森》全栈教学档案</title>
+    <link rel="icon" href="../apps/desktop/public/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/learn.css" />
   </head>
   <body>
@@ -118,7 +119,9 @@
         <tr><th><a href="../apps/desktop/src/game/purificationPuzzle.ts">purificationPuzzle.ts</a></th><td>四拍方向谜题规则：推进、错误重置、取消，且失败不扣光种</td></tr>
         <tr><th><a href="../apps/desktop/src/game/playerInput.ts">playerInput.ts</a></th><td>键盘与标准手柄归一化为移动向量和动作意图，含手柄采样与方向判定</td></tr>
         <tr><th><a href="../apps/desktop/src/game/playerMotion.ts">playerMotion.ts</a></th><td>相机相对运动、加减速、最大步长分段推进与静态碰撞求解</td></tr>
-        <tr><th><a href="../apps/desktop/src/game/forestLayout.ts">forestLayout.ts</a></th><td>世界边界、圆形与矩形障碍、地标与检查点坐标；碰撞与呈现共用同一份</td></tr>
+        <tr><th><a href="../apps/desktop/src/game/cameraCollision.ts">cameraCollision.ts</a></th><td>关键障碍的相机体积近似检测与有界距离恢复</td></tr>
+        <tr><th><a href="../apps/desktop/src/game/forestLayout.ts">forestLayout.ts</a></th><td>世界边界、障碍、松林、小径交点与安全点，供碰撞、导航和呈现共用</td></tr>
+        <tr><th><a href="../apps/desktop/src/game/trailGuide.ts">trailGuide.ts</a></th><td>按已提交进度选择目标，沿小径网络计算下一个路点</td></tr>
       </tbody>
     </table>
   </div>
@@ -170,9 +173,11 @@
       <tbody>
         <tr><th><a href="../apps/desktop/src/scene/SceneCanvas.tsx">SceneCanvas.tsx</a></th><td>R3F <code>&lt;Canvas&gt;</code> 宿主：相机、DPR、色调映射、Bloom、截图与 glTF 导出 API</td></tr>
         <tr><th><a href="../apps/desktop/src/scene/exportScene.ts">exportScene.ts</a></th><td>生成便携模型快照，转换运行时材质并释放导出专用资源，不改动正在游玩的场景</td></tr>
-        <tr><th><a href="../apps/desktop/src/scene/GameplayWorld.tsx">GameplayWorld.tsx</a></th><td>组合光种、记忆、检查点与净化节点；玩家与森林由 SceneCanvas 组合</td></tr>
+        <tr><th><a href="../apps/desktop/src/scene/GameplayWorld.tsx">GameplayWorld.tsx</a></th><td>组合光种、记忆、检查点、净化节点与动物，读取已提交的进度</td></tr>
+        <tr><th><a href="../apps/desktop/src/scene/ForestWildlife.tsx">ForestWildlife.tsx</a></th><td>按路点展示指路飞蛾，复苏后展示野兔，减少动态时保留静态反馈</td></tr>
         <tr><th><a href="../apps/desktop/src/scene/GameplayController.tsx">GameplayController.tsx</a></th><td>接近判定与互动输入适配器，只派发领域动作，不自行决定进度</td></tr>
         <tr><th><a href="../apps/desktop/src/scene/PlayerController.tsx">PlayerController.tsx</a></th><td>把归一化输入交给纯运动函数，并让第三人称相机随玩家平移</td></tr>
+        <tr><th><a href="../apps/desktop/src/scene/ThirdPersonCamera.tsx">ThirdPersonCamera.tsx</a></th><td>分离轨道输入与渲染相机，保留选择距离并避让关键障碍</td></tr>
         <tr><th><a href="../apps/desktop/src/scene/CartoonForest.tsx">CartoonForest.tsx</a></th><td>按 seed 与画质档生成可重建装饰，关键路径与碰撞保持稳定</td></tr>
         <tr><th><a href="../apps/desktop/src/scene/ForestSky.tsx">ForestSky.tsx</a></th><td>天空与远景氛围层</td></tr>
         <tr><th><a href="../apps/desktop/src/scene/Lighting.tsx">Lighting.tsx</a></th><td>场景灯光配置，随净化进度调整强度与色温</td></tr>

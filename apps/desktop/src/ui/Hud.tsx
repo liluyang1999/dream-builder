@@ -46,7 +46,7 @@ export function Hud({
   });
 
   useEffect(() => {
-    if (helpOpen && performanceOpen) setPerformanceOpen(false);
+    if (!helpOpen && performanceOpen) setPerformanceOpen(false);
   }, [helpOpen, performanceOpen]);
 
   return (
@@ -86,15 +86,12 @@ export function Hud({
       </GlassPanel>
 
       <HelpOverlay
-        open={helpOpen}
+        open={helpOpen && !performanceOpen}
         onClose={() => setHelpOpen(false)}
-        onOpenPerformance={() => {
-          setHelpOpen(false);
-          setPerformanceOpen(true);
-        }}
+        onOpenPerformance={() => setPerformanceOpen(true)}
         onRestartChapter={onRestartChapter}
       />
-      <PerformancePanel open={performanceOpen} onClose={() => setPerformanceOpen(false)} />
+      <PerformancePanel open={helpOpen && performanceOpen} onClose={() => setHelpOpen(false)} />
     </section>
   );
 }
